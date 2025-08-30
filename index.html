@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rukiya Design — Магазин штор</title>
+  <style>
+    /* =====================
+       БЫСТРЫЕ НАСТРОЙКИ (меняй тут)
+       ===================== */
+    :root {
+      --brand-name: "Rukiya Design";    /* Название бренда */
+      --green: #66bb6a;                  /* МЯГКИЙ зелёный (основной) */
+      --green-600: #4caf50;              /* оттенок потемнее для ховеров */
+      --green-50: #eefaf0;               /* очень светлый фон */
+      --text: #1f2937;                   /* основной текст */
+      --muted: #6b7280;                  /* вторичный текст */
+      --radius: 16px;                    /* скругления карточек */
+      --shadow: 0 6px 24px rgba(0,0,0,.08); /* тень карточек */
+      --transition: .35s ease;
+
+      /* Ссылки-заглушки. Замени позже реальными URL */
+      --logo-url: LOGO_URL;              /* ссылка на логотип (PNG/SVG) */
+      --wa-link: https://wa.me/WA_NUMBER; /* WhatsApp */
+      --ig-link: https://www.instagram.com/IG_USERNAME; /* Instagram */
+      --tt-link: https://www.tiktok.com/@TIKTOK_USERNAME; /* TikTok */
+    }
+
+    /* =====================
+       БАЗОВЫЕ СТИЛИ
+       ===================== */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      color: var(--text);
+      background: var(--green-50);
+      line-height: 1.45;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Контейнер */
+    .container { width: min(1200px, 100% - 32px); margin: 0 auto; }
+
+    /* =====================
+       ШАПКА
+       ===================== */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 56px; height: 56px; border-radius: 50%; flex: 0 0 56px;
+      background: #d1fadf; /* плейсхолдер под логотип */
+      background-image: url(var(--logo-url));
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      transition: transform var(--transition);
+    }
+    .brand-logo:hover { transform: scale(1.04); }
+
+    .brand-title { display: flex; flex-direction: column; }
+    .brand-title b {
+      font-size: clamp(18px, 2.2vw, 24px);
+      letter-spacing: .3px;
+    }
+    .brand-title span { color: var(--muted); font-size: 13px; }
+
+    /* Навигация по категориям */
+    .nav { display: flex; gap: clamp(10px, 2vw, 22px); }
+    .nav-btn {
+      padding: 10px 14px; border-radius: 999px; font-weight: 600;
+      color: #0b3d2a; background: transparent; border: 2px solid transparent;
+      transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .nav-btn:hover { background: #e8f6ea; border-color: #d6f0da; transform: translateY(-1px); }
+    .nav-btn.active { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 8px 20px rgba(102,187,106,.25); }
+
+    /* =====================
+       КАТАЛОГ
+       ===================== */
+    main { padding: 18px 0 40px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat( auto-fill, minmax(220px, 1fr) );
+      gap: 18px;
+    }
+
+    .card {
+      background: #fff; border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow);
+      transform: translateY(4px); opacity: 0; /* для анимации появления */
+      transition: transform var(--transition), opacity var(--transition), box-shadow var(--transition);
+    }
+    .card.visible { transform: translateY(0); opacity: 1; }
+
+    .card a { display: block; }
+    .card img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #f2f2f2; }
+
+    .card:hover { box-shadow: 0 10px 28px rgba(0,0,0,.12); }
+
+    /* Заголовок секции */
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 14px; }
+    .section-head h2 { margin: 0; font-size: clamp(18px, 2vw, 22px); }
+    .section-head .count { color: var(--muted); font-size: 13px; }
+
+    /* Скрытие/показ категорий (без таймеров!) */
+    .category { display: none; }
+    .category.active { display: block; animation: fadeIn .35s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none; } }
+
+    /* =====================
+       ЛАЙТБОКС (просмотр фото на весь экран)
+       ===================== */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; animation: lbFade .2s ease; }
+    @keyframes lbFade { from { opacity: 0 } to { opacity: 1 } }
+    .lightbox img { max-width: min(1100px, 95vw); max-height: 90vh; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .lightbox .close { position: absolute; top: 20px; right: 20px; background: #fff; border: none; padding: 10px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+
+    /* =====================
+       ФУТЕР
+       ===================== */
+    footer { margin-top: 40px; background: #fff; border-top: 1px solid #e5e7eb; }
+    .footer-wrap { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 18px 0; }
+
+    .social { display: flex; gap: 12px; }
+    .social a { padding: 10px 14px; border-radius: 999px; font-weight: 600; border: 1px solid #e5e7eb; transition: background var(--transition), transform var(--transition); }
+    .social a:hover { background: #f7fdf8; transform: translateY(-1px); }
+    .social .wa { color: #116149; border-color: #c7efd6; }
+    .social .ig { color: #af3a7b; border-color: #f4c1db; }
+    .social .tt { color: #0e7490; border-color: #b6e8f2; }
+
+    .copy { color: var(--muted); font-size: 13px; }
+
+    /* =====================
+       АДАПТИВ
+       ===================== */
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .nav { flex-wrap: wrap; }
+      .social { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-label="Логотип"></div>
+        <div class="brand-title">
+          <b>Rukiya Design</b>
+          <span>Магазин штор и текстиля для дома</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Категории">
+        <button class="nav-btn active" data-cat="design">Дизайн</button>
+        <button class="nav-btn" data-cat="shtory">Шторы</button>
+        <button class="nav-btn" data-cat="tyul">Тюль</button>
+        <button class="nav-btn" data-cat="aks">Аксессуары</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ============ КАТЕГОРИЯ: ДИЗАЙН ============ -->
+    <section id="cat-design" class="category active" aria-labelledby="h-design">
+      <div class="section-head">
+        <h2 id="h-design">Дизайн</h2>
+        <div class="count">20+ фото</div>
+      </div>
+      <div class="grid">
+        <!-- Замени IMAGE_LINK_* на реальные ссылки картинок -->
+        
+        <!-- 1..24 примеры (можно больше) -->
+        <figure class="card"><a href="IMAGE_LINK_1" data-full="IMAGE_LINK_1"><img src="IMAGE_LINK_1" alt="Дизайн 1"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_2" data-full="IMAGE_LINK_2"><img src="IMAGE_LINK_2" alt="Дизайн 2"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_3" data-full="IMAGE_LINK_3"><img src="IMAGE_LINK_3" alt="Дизайн 3"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_4" data-full="IMAGE_LINK_4"><img src="IMAGE_LINK_4" alt="Дизайн 4"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_5" data-full="IMAGE_LINK_5"><img src="IMAGE_LINK_5" alt="Дизайн 5"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_6" data-full="IMAGE_LINK_6"><img src="IMAGE_LINK_6" alt="Дизайн 6"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_7" data-full="IMAGE_LINK_7"><img src="IMAGE_LINK_7" alt="Дизайн 7"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_8" data-full="IMAGE_LINK_8"><img src="IMAGE_LINK_8" alt="Дизайн 8"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_9" data-full="IMAGE_LINK_9"><img src="IMAGE_LINK_9" alt="Дизайн 9"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_10" data-full="IMAGE_LINK_10"><img src="IMAGE_LINK_10" alt="Дизайн 10"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_11" data-full="IMAGE_LINK_11"><img src="IMAGE_LINK_11" alt="Дизайн 11"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_12" data-full="IMAGE_LINK_12"><img src="IMAGE_LINK_12" alt="Дизайн 12"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_13" data-full="IMAGE_LINK_13"><img src="IMAGE_LINK_13" alt="Дизайн 13"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_14" data-full="IMAGE_LINK_14"><img src="IMAGE_LINK_14" alt="Дизайн 14"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_15" data-full="IMAGE_LINK_15"><img src="IMAGE_LINK_15" alt="Дизайн 15"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_16" data-full="IMAGE_LINK_16"><img src="IMAGE_LINK_16" alt="Дизайн 16"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_17" data-full="IMAGE_LINK_17"><img src="IMAGE_LINK_17" alt="Дизайн 17"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_18" data-full="IMAGE_LINK_18"><img src="IMAGE_LINK_18" alt="Дизайн 18"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_19" data-full="IMAGE_LINK_19"><img src="IMAGE_LINK_19" alt="Дизайн 19"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_20" data-full="IMAGE_LINK_20"><img src="IMAGE_LINK_20" alt="Дизайн 20"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_21" data-full="IMAGE_LINK_21"><img src="IMAGE_LINK_21" alt="Дизайн 21"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_22" data-full="IMAGE_LINK_22"><img src="IMAGE_LINK_22" alt="Дизайн 22"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_23" data-full="IMAGE_LINK_23"><img src="IMAGE_LINK_23" alt="Дизайн 23"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_24" data-full="IMAGE_LINK_24"><img src="IMAGE_LINK_24" alt="Дизайн 24"></a></figure>
+      </div>
+    </section>
+
+    <!-- ============ КАТЕГОРИЯ: ШТОРЫ ============ -->
+    <section id="cat-shtory" class="category" aria-labelledby="h-shtory">
+      <div class="section-head">
+        <h2 id="h-shtory">Шторы</h2>
+        <div class="count">20+ фото</div>
+      </div>
+      <div class="grid">
+        <figure class="card"><a href="IMAGE_LINK_1" data-full="IMAGE_LINK_1"><img src="IMAGE_LINK_1" alt="Шторы 1"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_2" data-full="IMAGE_LINK_2"><img src="IMAGE_LINK_2" alt="Шторы 2"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_3" data-full="IMAGE_LINK_3"><img src="IMAGE_LINK_3" alt="Шторы 3"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_4" data-full="IMAGE_LINK_4"><img src="IMAGE_LINK_4" alt="Шторы 4"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_5" data-full="IMAGE_LINK_5"><img src="IMAGE_LINK_5" alt="Шторы 5"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_6" data-full="IMAGE_LINK_6"><img src="IMAGE_LINK_6" alt="Шторы 6"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_7" data-full="IMAGE_LINK_7"><img src="IMAGE_LINK_7" alt="Шторы 7"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_8" data-full="IMAGE_LINK_8"><img src="IMAGE_LINK_8" alt="Шторы 8"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_9" data-full="IMAGE_LINK_9"><img src="IMAGE_LINK_9" alt="Шторы 9"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_10" data-full="IMAGE_LINK_10"><img src="IMAGE_LINK_10" alt="Шторы 10"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_11" data-full="IMAGE_LINK_11"><img src="IMAGE_LINK_11" alt="Шторы 11"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_12" data-full="IMAGE_LINK_12"><img src="IMAGE_LINK_12" alt="Шторы 12"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_13" data-full="IMAGE_LINK_13"><img src="IMAGE_LINK_13" alt="Шторы 13"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_14" data-full="IMAGE_LINK_14"><img src="IMAGE_LINK_14" alt="Шторы 14"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_15" data-full="IMAGE_LINK_15"><img src="IMAGE_LINK_15" alt="Шторы 15"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_16" data-full="IMAGE_LINK_16"><img src="IMAGE_LINK_16" alt="Шторы 16"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_17" data-full="IMAGE_LINK_17"><img src="IMAGE_LINK_17" alt="Шторы 17"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_18" data-full="IMAGE_LINK_18"><img src="IMAGE_LINK_18" alt="Шторы 18"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_19" data-full="IMAGE_LINK_19"><img src="IMAGE_LINK_19" alt="Шторы 19"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_20" data-full="IMAGE_LINK_20"><img src="IMAGE_LINK_20" alt="Шторы 20"></a></figure>
+      </div>
+    </section>
+
+    <!-- ============ КАТЕГОРИЯ: ТЮЛЬ ============ -->
+    <section id="cat-tyul" class="category" aria-labelledby="h-tyul">
+      <div class="section-head">
+        <h2 id="h-tyul">Тюль</h2>
+        <div class="count">20+ фото</div>
+      </div>
+      <div class="grid">
+        <figure class="card"><a href="IMAGE_LINK_1" data-full="IMAGE_LINK_1"><img src="IMAGE_LINK_1" alt="Тюль 1"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_2" data-full="IMAGE_LINK_2"><img src="IMAGE_LINK_2" alt="Тюль 2"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_3" data-full="IMAGE_LINK_3"><img src="IMAGE_LINK_3" alt="Тюль 3"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_4" data-full="IMAGE_LINK_4"><img src="IMAGE_LINK_4" alt="Тюль 4"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_5" data-full="IMAGE_LINK_5"><img src="IMAGE_LINK_5" alt="Тюль 5"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_6" data-full="IMAGE_LINK_6"><img src="IMAGE_LINK_6" alt="Тюль 6"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_7" data-full="IMAGE_LINK_7"><img src="IMAGE_LINK_7" alt="Тюль 7"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_8" data-full="IMAGE_LINK_8"><img src="IMAGE_LINK_8" alt="Тюль 8"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_9" data-full="IMAGE_LINK_9"><img src="IMAGE_LINK_9" alt="Тюль 9"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_10" data-full="IMAGE_LINK_10"><img src="IMAGE_LINK_10" alt="Тюль 10"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_11" data-full="IMAGE_LINK_11"><img src="IMAGE_LINK_11" alt="Тюль 11"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_12" data-full="IMAGE_LINK_12"><img src="IMAGE_LINK_12" alt="Тюль 12"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_13" data-full="IMAGE_LINK_13"><img src="IMAGE_LINK_13" alt="Тюль 13"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_14" data-full="IMAGE_LINK_14"><img src="IMAGE_LINK_14" alt="Тюль 14"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_15" data-full="IMAGE_LINK_15"><img src="IMAGE_LINK_15" alt="Тюль 15"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_16" data-full="IMAGE_LINK_16"><img src="IMAGE_LINK_16" alt="Тюль 16"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_17" data-full="IMAGE_LINK_17"><img src="IMAGE_LINK_17" alt="Тюль 17"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_18" data-full="IMAGE_LINK_18"><img src="IMAGE_LINK_18" alt="Тюль 18"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_19" data-full="IMAGE_LINK_19"><img src="IMAGE_LINK_19" alt="Тюль 19"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_20" data-full="IMAGE_LINK_20"><img src="IMAGE_LINK_20" alt="Тюль 20"></a></figure>
+      </div>
+    </section>
+
+    <!-- ============ КАТЕГОРИЯ: АКСЕССУАРЫ ============ -->
+    <section id="cat-aks" class="category" aria-labelledby="h-aks">
+      <div class="section-head">
+        <h2 id="h-aks">Аксессуары</h2>
+        <div class="count">20+ фото</div>
+      </div>
+      <div class="grid">
+        <figure class="card"><a href="IMAGE_LINK_1" data-full="IMAGE_LINK_1"><img src="IMAGE_LINK_1" alt="Аксессуары 1"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_2" data-full="IMAGE_LINK_2"><img src="IMAGE_LINK_2" alt="Аксессуары 2"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_3" data-full="IMAGE_LINK_3"><img src="IMAGE_LINK_3" alt="Аксессуары 3"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_4" data-full="IMAGE_LINK_4"><img src="IMAGE_LINK_4" alt="Аксессуары 4"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_5" data-full="IMAGE_LINK_5"><img src="IMAGE_LINK_5" alt="Аксессуары 5"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_6" data-full="IMAGE_LINK_6"><img src="IMAGE_LINK_6" alt="Аксессуары 6"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_7" data-full="IMAGE_LINK_7"><img src="IMAGE_LINK_7" alt="Аксессуары 7"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_8" data-full="IMAGE_LINK_8"><img src="IMAGE_LINK_8" alt="Аксессуары 8"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_9" data-full="IMAGE_LINK_9"><img src="IMAGE_LINK_9" alt="Аксессуары 9"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_10" data-full="IMAGE_LINK_10"><img src="IMAGE_LINK_10" alt="Аксессуары 10"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_11" data-full="IMAGE_LINK_11"><img src="IMAGE_LINK_11" alt="Аксессуары 11"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_12" data-full="IMAGE_LINK_12"><img src="IMAGE_LINK_12" alt="Аксессуары 12"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_13" data-full="IMAGE_LINK_13"><img src="IMAGE_LINK_13" alt="Аксессуары 13"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_14" data-full="IMAGE_LINK_14"><img src="IMAGE_LINK_14" alt="Аксессуары 14"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_15" data-full="IMAGE_LINK_15"><img src="IMAGE_LINK_15" alt="Аксессуары 15"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_16" data-full="IMAGE_LINK_16"><img src="IMAGE_LINK_16" alt="Аксессуары 16"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_17" data-full="IMAGE_LINK_17"><img src="IMAGE_LINK_17" alt="Аксессуары 17"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_18" data-full="IMAGE_LINK_18"><img src="IMAGE_LINK_18" alt="Аксессуары 18"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_19" data-full="IMAGE_LINK_19"><img src="IMAGE_LINK_19" alt="Аксессуары 19"></a></figure>
+        <figure class="card"><a href="IMAGE_LINK_20" data-full="IMAGE_LINK_20"><img src="IMAGE_LINK_20" alt="Аксессуары 20"></a></figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- Лайтбокс для просмотра фото -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="close" id="lbClose" aria-label="Закрыть">Закрыть</button>
+    <img id="lbImg" src="" alt="Просмотр фото" />
+  </div>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div class="copy">© 2025 Rukiya Design. Все права защищены.</div>
+      <div class="social">
+        <a class="wa" href="var(--wa-link)" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="ig" href="var(--ig-link)" target="_blank" rel="noopener">Instagram</a>
+        <a class="tt" href="var(--tt-link)" target="_blank" rel="noopener">TikTok</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =====================
+    // ТАБЫ КАТЕГОРИЙ (без таймеров и "исчезновений")
+    // =====================
+    const btns = document.querySelectorAll('.nav-btn');
+    const cats = {
+      design: document.getElementById('cat-design'),
+      shtory: document.getElementById('cat-shtory'),
+      tyul: document.getElementById('cat-tyul'),
+      aks: document.getElementById('cat-aks')
+    };
+
+    function setActive(catKey){
+      Object.values(cats).forEach(el => el.classList.remove('active'));
+      btns.forEach(b => b.classList.remove('active'));
+      const target = cats[catKey];
+      target.classList.add('active');
+      document.querySelector(`.nav-btn[data-cat="${catKey}"]`).classList.add('active');
+      // прокрутка к началу секции (удобно на мобиле)
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setActive(b.dataset.cat)));
+
+    // =====================
+    // ПЛАВНОЕ ПОЯВЛЕНИЕ КАРТОЧЕК
+    // =====================
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .18 });
+
+    document.querySelectorAll('.card').forEach(c => io.observe(c));
+
+    // =====================
+    // ЛАЙТБОКС: кликаешь на фото — открывается на весь экран
+    // =====================
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbClose = document.getElementById('lbClose');
+
+    function openLightbox(src) {
+      lbImg.src = src;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox(){
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      lbImg.src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('.card a');
+      if(a){
+        e.preventDefault();
+        const full = a.getAttribute('data-full') || a.href;
+        openLightbox(full);
+      }
+    });
+
+    lbClose.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e) => { if(e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>
